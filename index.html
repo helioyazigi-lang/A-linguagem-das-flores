@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A linguagem das flores</title>
+<meta name="claude:search" content="Leitor online de uma história em quadrinhos, página por página, com aviso de direitos autorais na entrada e marca d'água com o nome e o e-mail de quem lê. As páginas não podem ser baixadas. Fundo escuro de sala de leitura com destaques em violeta.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0b12;--ink:#efe9f7;--mute:#a79fb8;--acc:#9b5cf0;--line:#2c2638}
+*{box-sizing:border-box;min-width:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.55 "Cormorant Garamond",Georgia,serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{body{display:none!important}}
+</style></head><body>
+<style>
+#gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 30%,#2a1846,#0d0b12 70%);overflow:auto}
+#gate .box{max-width:520px;width:100%}
+#gate h1{font:600 44px/1.05 "Cormorant Garamond",serif;margin:0 0 4px;letter-spacing:.5px}
+#gate .by{color:var(--mute);margin:0 0 22px;font-style:italic}
+#gate .legal{border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;padding:14px 16px;background:#15111d;font-size:16px;line-height:1.5;margin-bottom:18px}
+#gate .legal b{display:block;font-size:19px;margin-bottom:4px}
+#gate label{display:block;font-size:15px;color:var(--mute);margin:12px 0 4px}
+#gate input{width:100%;font:16px system-ui,sans-serif;padding:12px;border-radius:8px;border:1px solid var(--line);background:#120f19;color:var(--ink);-webkit-user-select:text;user-select:text}
+#gate input:focus{outline:2px solid var(--acc);outline-offset:1px}
+#gate .reg{font-size:14px;color:var(--mute);margin:0 0 14px;line-height:1.45}
+#gate .chk{display:flex;gap:10px;align-items:flex-start;margin:16px 0;font-size:16px}
+#gate .chk input{width:22px;height:22px;flex:none;margin-top:2px}
+#go{width:100%;min-height:50px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:600 20px "Cormorant Garamond",serif;cursor:pointer}
+#go:disabled{opacity:.4;cursor:default}
+#err{color:#ff9d9d;font-size:15px;min-height:20px;margin-top:8px}
+</style>
+<div id="gate"><form class="box" id="gform" novalidate>
+<h1>A linguagem das flores</h1>
+<p class="by">Um romance em quadrinhos de Hélio Vieira da Silva</p>
+<div class="legal"><b>Aviso de direitos autorais</b>
+© 2026 Hélio Vieira da Silva. Todos os direitos reservados. Esta obra é protegida pela Lei nº 9.610/98 (Lei de Direitos Autorais). É proibido reproduzir, copiar, fotografar, capturar a tela, distribuir ou compartilhar qualquer parte desta obra sem autorização expressa do autor. Cada página exibe o nome e o e-mail de quem a está lendo.</div>
+<label for="nm">Seu nome</label><input id="nm" autocomplete="name" required>
+<label for="em">Seu e-mail</label><input id="em" type="email" autocomplete="email" required>
+<div class="chk"><input type="checkbox" id="ok"><label for="ok" style="margin:0;color:var(--ink)">Li o aviso e concordo em não copiar nem compartilhar esta obra.</label></div>
+<p class="reg">Ao entrar, seu nome, seu e-mail, a data e a hora do acesso e as páginas que você ler ficam registrados para o autor.</p>
+<button id="go" type="submit">Começar a ler</button><div id="err"></div>
+</form></div>
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#stage{flex:1;position:relative;display:grid;place-items:center;padding-bottom:36px;overflow:hidden;transition:filter .15s;background:radial-gradient(ellipse at 50% 45%,#2a2034 0%,#0d0b12 75%);touch-action:pan-y}
+#stage{touch-action:none}
+#zw{transform-origin:0 0}
+#zw.anim{transition:transform .42s cubic-bezier(.3,.7,.2,1)}
+#tools{position:absolute;top:10px;right:10px;z-index:20;display:flex;gap:6px}
+#tools button{min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#16121ecc;color:var(--ink);font:600 20px "Cormorant Garamond",serif;cursor:pointer;backdrop-filter:blur(4px)}
+#tools button:disabled{opacity:.35}
+#tools #gd{font-size:17px}
+#tools #ac{font-size:17px;background:#2b4a3a;border-color:#5fa883}
+#acp{position:fixed;inset:0;z-index:30;background:#0d0b12f2;display:flex;flex-direction:column;padding:16px;gap:10px;font:15px system-ui,sans-serif}
+#acp[hidden]{display:none}
+#acp header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#acp h2{font:600 28px "Cormorant Garamond",serif;margin:0;flex:1}
+#acp button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#16121e;color:var(--ink);font:600 16px system-ui,sans-serif;cursor:pointer}
+#acp .sum{color:var(--mute)}
+#acp .wrap{overflow:auto;flex:1;border:1px solid var(--line);border-radius:10px}
+#acp table{border-collapse:collapse;width:100%;min-width:760px}
+#acp th,#acp td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#acp th{position:sticky;top:0;background:#1a1524;color:var(--mute);font-weight:600}
+#acp td.n{font-variant-numeric:tabular-nums}
+#acp tr.new td{background:#1c2a22}
+#tools #gd[aria-pressed="true"]{background:#5b3a8a;border-color:#a98be0}
+#tools button:focus-visible{outline:2px solid var(--acc)}
+#app.blur #stage{filter:blur(28px) brightness(.5)}
+#shield{position:fixed;inset:0;z-index:15;display:none;place-items:center;text-align:center;padding:20px;font-size:22px;font-style:italic;color:var(--mute);pointer-events:none}
+#app.blur~#shield{display:grid}
+#book{position:relative;perspective:2600px;transition:transform .45s ease}
+#book .slot,#book .leaf{position:absolute;top:0;height:100%}
+#book .slot{background:#f6f1e8}
+#book .slot.empty{background:transparent;box-shadow:none!important}
+#book .slot.l{left:0;box-shadow:-6px 8px 30px #000a,inset -2px 0 0 #0001}
+#book .slot.r{right:0;box-shadow:6px 8px 30px #000a,inset 2px 0 0 #0001}
+#book.single .slot.r{left:0;right:auto;box-shadow:0 10px 40px #000a}
+/* bordas de folhas empilhadas */
+#book .edge{position:absolute;top:3px;bottom:3px;width:6px;pointer-events:none}
+#book .edge.r{right:-6px;background:repeating-linear-gradient(90deg,#e6dfd2 0 1px,#bdb4a4 1px 2px);border-radius:0 3px 3px 0}
+#book .edge.l{left:-6px;background:repeating-linear-gradient(90deg,#bdb4a4 0 1px,#e6dfd2 1px 2px);border-radius:3px 0 0 3px}
+#book .spine{position:absolute;top:0;bottom:0;left:50%;width:80px;margin-left:-40px;pointer-events:none;z-index:3;
+ background:linear-gradient(90deg,#0000 0%,#0000002a 38%,#00000059 50%,#0000002a 62%,#0000 100%)}
+#book.single .spine{left:0;margin-left:0;width:36px;background:linear-gradient(90deg,#00000045,#0000)}
+#book .leaf{transform-origin:left center;transform-style:preserve-3d;z-index:5;will-change:transform}
+#book .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#f6f1e8;overflow:hidden}
+#book .face.back{transform:rotateY(180deg)}
+#book .face .shade{position:absolute;inset:0;pointer-events:none;opacity:0}
+#book .face.front .shade{background:linear-gradient(90deg,#0000 30%,#00000080)}
+#book .face.back .shade{background:linear-gradient(270deg,#0000 30%,#00000080)}
+#book .face .gloss{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,#fff0 0%,#ffffff55 50%,#fff0 70%)}
+#book .cast{position:absolute;top:0;height:100%;pointer-events:none;z-index:4;opacity:0}
+.paper{position:absolute;inset:0;background:#efe8db;background-image:radial-gradient(ellipse at 30% 40%,#fff6 0,#0000 60%)}
+.pg{position:absolute;inset:0;overflow:hidden}
+.st{position:absolute;left:0;width:100%;background-size:100% 100%;background-repeat:no-repeat}
+.wm{position:absolute;inset:0;pointer-events:none;background-repeat:repeat;opacity:.16;mix-blend-mode:multiply}
+.wm2{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:11px system-ui,sans-serif;color:#3a2f2a;opacity:.6;pointer-events:none;letter-spacing:.3px}
+.lk{position:absolute;display:block;border-radius:6px;z-index:2}
+.lk:focus-visible{outline:3px solid var(--acc)}
+nav{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#0d0b12}
+nav button{min-width:96px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#16121e;color:var(--ink);font:600 18px "Cormorant Garamond",serif;cursor:pointer}
+nav button:disabled{opacity:.35;cursor:default}
+nav button:focus-visible{outline:2px solid var(--acc)}
+#cnt{text-align:center;color:var(--mute);font-style:italic}
+#hint{position:absolute;bottom:8px;left:12px;right:12px;text-align:center;color:var(--mute);font-style:italic;font-size:15px;pointer-events:none;transition:opacity 1s}
+</style>
+<div id="app" hidden><div id="stage"><div id="zw"><div id="book"></div></div>
+<div id="tools"><button id="zo" type="button" aria-label="Diminuir zoom">−</button><button id="zi" type="button" aria-label="Aumentar zoom">+</button><button id="gd" type="button" aria-pressed="false">▣ Quadro a quadro</button></div>
+<div id="hint">Toque duas vezes ou use dois dedos para ampliar · “Quadro a quadro” é o melhor jeito de ler no celular</div></div>
+<nav><button id="pv" type="button">‹ Anterior</button><div id="cnt" aria-live="polite"></div><button id="nx" type="button">Próxima ›</button></nav></div>
+<div id="shield">Leitura pausada.<br>Volte para esta janela para continuar.</div>
+<script>
+{
+const PAGES=[{"k": "capa", "s": [["bd785c192ade.jpg", 0.16674451191032227], ["7ca6f97ad5ab.jpg", 0.16674451191032227], ["1ae3cef6ed67.jpg", 0.16674451191032227], ["bcaeccdf82e9.jpg", 0.16674451191032227], ["4816ba40e0c2.jpg", 0.16674451191032227], ["e3ef86811652.jpg", 0.1662774404483886]], "pn": []}, {"k": "contracapa", "s": [["c61d78c0c2a1.jpg", 0.16674451191032227], ["b415ad5f1a2a.jpg", 0.16674451191032227], ["902d814f76c5.jpg", 0.16674451191032227], ["07e78900d1c5.jpg", 0.16674451191032227], ["ce219aa7deb0.jpg", 0.16674451191032227], ["926bf04da574.jpg", 0.1662774404483886]], "pn": []}, {"k": "sumario", "s": [["8fa9163ddc23.jpg", 0.16674451191032227], ["2a67e66839a7.jpg", 0.16674451191032227], ["c9e00c7f9524.jpg", 0.16674451191032227], ["aab883f82cfb.jpg", 0.16674451191032227], ["b9362a7b7fab.jpg", 0.16674451191032227], ["dcbf4efb3f53.jpg", 0.1662774404483886]], "pn": []}, {"k": "personagens", "s": [["874d29500ed2.jpg", 0.16674451191032227], ["88c0f3351997.jpg", 0.16674451191032227], ["e2a2943c629d.jpg", 0.16674451191032227], ["16aac92cfcd3.jpg", 0.16674451191032227], ["786b9d886352.jpg", 0.16674451191032227], ["2d14f1109d00.jpg", 0.1662774404483886]], "pn": []}, {"k": "ab1884", "s": [["5ff9d1b24c6a.jpg", 0.16674451191032227], ["2634f6ccf15b.jpg", 0.16674451191032227], ["0223ba3fc7e0.jpg", 0.16674451191032227], ["721daca254bc.jpg", 0.16674451191032227], ["3276949cd90c.jpg", 0.16674451191032227], ["a1a4afc54766.jpg", 0.1662774404483886]], "pn": []}, {"k": "trilha_prol", "s": [["fe2ee34d46e6.jpg", 0.16674451191032227], ["a5b6f9db0189.jpg", 0.16674451191032227], ["cb8d740ca07b.jpg", 0.16674451191032227], ["f600a37b08da.jpg", 0.16674451191032227], ["4a09ca962a38.jpg", 0.16674451191032227], ["0f9be26eb223.jpg", 0.1662774404483886]], "link": "https://open.spotify.com/track/4Pf4pygB5mb8PtEr1SMK1u", "pn": []}, {"k": "prol1", "s": [["dd0560972a6d.jpg", 0.16674451191032227], ["5e8422772176.jpg", 0.16674451191032227], ["eeacaeca11c9.jpg", 0.16674451191032227], ["0aedd909a8b5.jpg", 0.16674451191032227], ["f479b1c26720.jpg", 0.16674451191032227], ["8690e96ea856.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.3165], [0.0697, 0.3764, 0.3944, 0.577], [0.4861, 0.3764, 0.4442, 0.2813], [0.4861, 0.6721, 0.4442, 0.2813]]}, {"k": "prol2", "s": [["17269775fc88.jpg", 0.16674451191032227], ["99048c686b41.jpg", 0.16674451191032227], ["7c7feef975da.jpg", 0.16674451191032227], ["86d1e6d3c115.jpg", 0.16674451191032227], ["6ce475949e13.jpg", 0.16674451191032227], ["355635fad86b.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.3009], [0.0697, 0.3608, 0.5199, 0.2449], [0.6116, 0.3608, 0.3187, 0.2449], [0.0697, 0.62, 0.8606, 0.3334]]}, {"k": "prol3", "s": [["5db83ae1296b.jpg", 0.16674451191032227], ["4eb31a9bc73a.jpg", 0.16674451191032227], ["01a969f20e44.jpg", 0.16674451191032227], ["223c3b3d885d.jpg", 0.16674451191032227], ["6c9f5c97a6f4.jpg", 0.16674451191032227], ["53dd927b6225.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.7528], [0.0697, 0.8128, 0.8606, 0.1407]]}, {"k": "prol4", "s": [["aebd8b865cd9.jpg", 0.16674451191032227], ["175182e19d00.jpg", 0.16674451191032227], ["3e3977a7b698.jpg", 0.16674451191032227], ["ae126c9a6970.jpg", 0.16674451191032227], ["674fa6a2e63e.jpg", 0.16674451191032227], ["f1da8a8da0ea.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.504, 0.2201], [0.5936, 0.0456, 0.3367, 0.2201], [0.0697, 0.2787, 0.8606, 0.3178], [0.0697, 0.6096, 0.8606, 0.3439]]}, {"k": "prol5", "s": [["e0bdeaa56433.jpg", 0.16674451191032227], ["431afd1766a7.jpg", 0.16674451191032227], ["7ea427314575.jpg", 0.16674451191032227], ["1d058bbdbd68.jpg", 0.16674451191032227], ["6053399b9996.jpg", 0.16674451191032227], ["bf70c0add22f.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.2918], [0.0697, 0.3517, 0.8606, 0.2905], [0.0697, 0.6565, 0.8606, 0.297]]}, {"k": "prol6", "s": [["23961fceab74.jpg", 0.16674451191032227], ["2f7a96086d99.jpg", 0.16674451191032227], ["992a2591c1fc.jpg", 0.16674451191032227], ["8356a3a05aee.jpg", 0.16674451191032227], ["99160252805c.jpg", 0.16674451191032227], ["b27b3c1b5b30.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.3751], [0.0697, 0.435, 0.488, 0.2292], [0.5797, 0.435, 0.3506, 0.2292], [0.0697, 0.6773, 0.8606, 0.2761]]}, {"k": "prol7", "s": [["b8c907bd0220.jpg", 0.16674451191032227], ["9f277609fcaf.jpg", 0.16674451191032227], ["25fc655497bb.jpg", 0.16674451191032227], ["b5814ef41536.jpg", 0.16674451191032227], ["3cbd98776b22.jpg", 0.16674451191032227], ["30f17599f8c6.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.5992], [0.0697, 0.6591, 0.4203, 0.2944], [0.51, 0.6591, 0.4203, 0.2944]]}, {"k": "prol8", "s": [["d698cb80c3a6.jpg", 0.16674451191032227], ["c6c7d6755251.jpg", 0.16674451191032227], ["67523f3a76c9.jpg", 0.16674451191032227], ["fab9150c8667.jpg", 0.16674451191032227], ["7ee232ed5abd.jpg", 0.16674451191032227], ["02cb54c28f2b.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.2449], [0.0697, 0.3048, 0.8606, 0.2618], [0.0697, 0.5809, 0.4203, 0.3725], [0.51, 0.5809, 0.4203, 0.3725]]}, {"k": "prol9", "s": [["f3d1143b0128.jpg", 0.16674451191032227], ["9b8929f062fb.jpg", 0.16674451191032227], ["2309d9bea2e2.jpg", 0.16674451191032227], ["fc9507f901a9.jpg", 0.16674451191032227], ["6987e3bcae62.jpg", 0.16674451191032227], ["ff7c059d422c.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.2944], [0.0697, 0.3543, 0.2311, 0.4976], [0.3227, 0.3543, 0.6076, 0.5992]]}, {"k": "prol10", "s": [["eadc0f13203c.jpg", 0.16674451191032227], ["2147ae13408c.jpg", 0.16674451191032227], ["ae76e5de68f2.jpg", 0.16674451191032227], ["fcd06c249f88.jpg", 0.16674451191032227], ["419f53395d08.jpg", 0.16674451191032227], ["1fcab26c0a3e.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.4897], [0.0697, 0.5484, 0.8606, 0.4051]]}, {"k": "ab1983", "s": [["19d0d025a138.jpg", 0.16674451191032227], ["3e1b7a5229a3.jpg", 0.16674451191032227], ["82ffbddda834.jpg", 0.16674451191032227], ["608039ba933e.jpg", 0.16674451191032227], ["3706488a93a2.jpg", 0.16674451191032227], ["08afcd7fe0a2.jpg", 0.1662774404483886]], "pn": []}, {"k": "cap1titulo", "s": [["6021c4714119.jpg", 0.16674451191032227], ["b93af9d686e6.jpg", 0.16674451191032227], ["fb96af91c575.jpg", 0.16674451191032227], ["23ca971aa9bd.jpg", 0.16674451191032227], ["50b4e157f83e.jpg", 0.16674451191032227], ["cf56a50b864d.jpg", 0.1662774404483886]], "pn": []}, {"k": "trilha_cap1", "s": [["7ab8def64ab3.jpg", 0.16674451191032227], ["201e6d86da59.jpg", 0.16674451191032227], ["a04cf7d48769.jpg", 0.16674451191032227], ["afa650644d12.jpg", 0.16674451191032227], ["9a9f47bbd646.jpg", 0.16674451191032227], ["6aac5d75868c.jpg", 0.1662774404483886]], "link": "https://open.spotify.com/track/2EGZl4lpmKcVzSV7cTXSmt", "pn": []}, {"k": "cap1_1", "s": [["54ab6f61a24c.jpg", 0.16674451191032227], ["358c530edbdb.jpg", 0.16674451191032227], ["237d200cb72c.jpg", 0.16674451191032227], ["7a0b8d246732.jpg", 0.16674451191032227], ["f9c6e565dd4c.jpg", 0.16674451191032227], ["61b4384887d5.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.3465], [0.0697, 0.4051, 0.8606, 0.1889], [0.0697, 0.6083, 0.8606, 0.3452]]}, {"k": "cap1_2", "s": [["ca7adbf945b3.jpg", 0.16674451191032227], ["5e91196a26d3.jpg", 0.16674451191032227], ["3746bb59212d.jpg", 0.16674451191032227], ["101fcc369fed.jpg", 0.16674451191032227], ["91e5247d8845.jpg", 0.16674451191032227], ["8f356d666255.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0951, 0.8606, 0.3751], [0.0697, 0.4845, 0.4203, 0.4689], [0.51, 0.4845, 0.4203, 0.4689]]}, {"k": "cap1_3", "s": [["54ca20077a0e.jpg", 0.16674451191032227], ["856a1f5add8f.jpg", 0.16674451191032227], ["6ce9efc194ab.jpg", 0.16674451191032227], ["77042ccee65a.jpg", 0.16674451191032227], ["9b589e6633f7.jpg", 0.16674451191032227], ["2709d65918d5.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.2931], [0.0697, 0.353, 0.8606, 0.2931], [0.0697, 0.6604, 0.8606, 0.2931]]}, {"k": "cap1_4", "s": [["ab15b17e4e13.jpg", 0.16674451191032227], ["a8f1db0a0859.jpg", 0.16674451191032227], ["0c0ae71418fc.jpg", 0.16674451191032227], ["a62919fc2977.jpg", 0.16674451191032227], ["cfa3d0aff532.jpg", 0.16674451191032227], ["0b36079f5970.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.4402, 0.478], [0.5319, 0.0755, 0.3984, 0.4168], [0.0697, 0.4481, 0.4402, 0.5054], [0.5319, 0.5301, 0.3984, 0.4233]]}, {"k": "cap1_5", "s": [["40d493683691.jpg", 0.16674451191032227], ["468188cfe5a0.jpg", 0.16674451191032227], ["1120f587d840.jpg", 0.16674451191032227], ["330b963e2300.jpg", 0.16674451191032227], ["d5d6b0cbb55a.jpg", 0.16674451191032227], ["94027f13cd55.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.2931], [0.0697, 0.3543, 0.8606, 0.2918], [0.0697, 0.6604, 0.8606, 0.2931]]}, {"k": "cap1_6", "s": [["9e67cd978839.jpg", 0.16674451191032227], ["83c0f2d32f86.jpg", 0.16674451191032227], ["fdf5d3a1d119.jpg", 0.16674451191032227], ["0b8a1784d405.jpg", 0.16674451191032227], ["e2b40cd13306.jpg", 0.16674451191032227], ["ff5c67170ab0.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.2488], [0.0697, 0.3087, 0.8606, 0.28], [0.0697, 0.6031, 0.4203, 0.3504], [0.51, 0.6031, 0.4203, 0.3504]]}, {"k": "cap1_7", "s": [["7fb42b4f22d3.jpg", 0.16674451191032227], ["480dec312fc4.jpg", 0.16674451191032227], ["60a3b19f20ab.jpg", 0.16674451191032227], ["6f8a685bd8c8.jpg", 0.16674451191032227], ["6f7ed07341c7.jpg", 0.16674451191032227], ["50149224fa2e.jpg", 0.1662774404483886]], "pn": [[0.0857, 0.0456, 0.8446, 0.2931], [0.0697, 0.353, 0.8606, 0.2931], [0.0697, 0.6604, 0.8606, 0.2931]]}, {"k": "cap1_8", "s": [["15b9cc644cb7.jpg", 0.16674451191032227], ["03afb06e8d77.jpg", 0.16674451191032227], ["af5d41e0c841.jpg", 0.16674451191032227], ["734cc586e862.jpg", 0.16674451191032227], ["760ba62c5244.jpg", 0.16674451191032227], ["4106b14cf9eb.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.4572], [0.0697, 0.5158, 0.8606, 0.4376]]}, {"k": "cap1_9", "s": [["43cd9441985c.jpg", 0.16674451191032227], ["a31cec7ebc86.jpg", 0.16674451191032227], ["e586bcc2974e.jpg", 0.16674451191032227], ["81a60ee02c73.jpg", 0.16674451191032227], ["798b902186b5.jpg", 0.16674451191032227], ["ed7823b07a10.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.2944], [0.0697, 0.3543, 0.8606, 0.2475], [0.0697, 0.6161, 0.49, 0.3373], [0.5817, 0.6161, 0.3486, 0.3373]]}, {"k": "cap1_10", "s": [["ec4f438805b7.jpg", 0.16674451191032227], ["e56911e2026c.jpg", 0.16674451191032227], ["acb270b3986a.jpg", 0.16674451191032227], ["b2a1f3e8f2c1.jpg", 0.16674451191032227], ["ccd15b439a54.jpg", 0.16674451191032227], ["6db7be56dee5.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.2944], [0.0697, 0.3543, 0.8606, 0.2475], [0.0697, 0.6161, 0.8606, 0.3373]]}, {"k": "cap1_11", "s": [["3173a0baf3b3.jpg", 0.16674451191032227], ["0d20c2378c68.jpg", 0.16674451191032227], ["e716b2f2aea5.jpg", 0.16674451191032227], ["64ebb09c6444.jpg", 0.16674451191032227], ["28ecfd7634c0.jpg", 0.16674451191032227], ["a89b9d5aaa19.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.379], [0.0697, 0.4389, 0.8606, 0.5145]]}, {"k": "cap1_12", "s": [["086f993a20ae.jpg", 0.16674451191032227], ["42b173139d33.jpg", 0.16674451191032227], ["61846b4a6e33.jpg", 0.16674451191032227], ["fd91c5909ff9.jpg", 0.16674451191032227], ["712fabe2fc2f.jpg", 0.16674451191032227], ["a65f328dd114.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.4203, 0.4077], [0.51, 0.0456, 0.4203, 0.4077], [0.0697, 0.4676, 0.8606, 0.4858]]}, {"k": "cap1_13", "s": [["820da90bd321.jpg", 0.16674451191032227], ["14c16b6591d4.jpg", 0.16674451191032227], ["e0ab30bb1d75.jpg", 0.16674451191032227], ["23dfa7836d6d.jpg", 0.16674451191032227], ["eff3862468e6.jpg", 0.16674451191032227], ["823189b9d0cd.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.3269], [0.0697, 0.3868, 0.8606, 0.2866], [0.0697, 0.6877, 0.8606, 0.2657]]}, {"k": "cap1_14", "s": [["b0f54483a956.jpg", 0.16674451191032227], ["b10120cf3674.jpg", 0.16674451191032227], ["6bbc8b955f9d.jpg", 0.16674451191032227], ["f737d299d84b.jpg", 0.16674451191032227], ["4fc2bf76e84c.jpg", 0.16674451191032227], ["cd35ce56b1c6.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.2944], [0.0697, 0.3543, 0.8606, 0.28], [0.0697, 0.6486, 0.8606, 0.3048]]}, {"k": "cap1_15", "s": [["a55bc9b84ede.jpg", 0.16674451191032227], ["4f33257d3db7.jpg", 0.16674451191032227], ["02cc4ecfa987.jpg", 0.16674451191032227], ["e7d41d51c21e.jpg", 0.16674451191032227], ["96fc763d924e.jpg", 0.16674451191032227], ["7f8f6fa7a42b.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.2618], [0.0697, 0.3217, 0.8606, 0.2123], [0.0697, 0.5484, 0.8606, 0.1954], [0.0697, 0.7581, 0.8606, 0.1954]]}, {"k": "cap1_16", "s": [["85a3bb584a40.jpg", 0.16674451191032227], ["129351252239.jpg", 0.16674451191032227], ["532dd0aa0d68.jpg", 0.16674451191032227], ["e5921746def9.jpg", 0.16674451191032227], ["eb1bda4ac9d6.jpg", 0.16674451191032227], ["2828fdf806c3.jpg", 0.1662774404483886]], "pn": [[0.0, 0.0, 1.0, 0.999]]}, {"k": "cap1_17", "s": [["9491e18c3116.jpg", 0.16674451191032227], ["b48f490e3f98.jpg", 0.16674451191032227], ["37bf0a0ffbf2.jpg", 0.16674451191032227], ["aadc5c1b1fe3.jpg", 0.16674451191032227], ["5e52e9b3d89c.jpg", 0.16674451191032227], ["7c0256282f8c.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.3295], [0.0697, 0.3894, 0.8606, 0.2618], [0.0697, 0.6656, 0.8606, 0.2879]]}, {"k": "cap1_18", "s": [["fa422bd6a9d5.jpg", 0.16674451191032227], ["d691ecbccd80.jpg", 0.16674451191032227], ["03d6ba42cd3a.jpg", 0.16674451191032227], ["90a59961e9f3.jpg", 0.16674451191032227], ["add06b3636ef.jpg", 0.16674451191032227], ["6daceac19b31.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.3152], [0.0697, 0.3751, 0.8606, 0.3152], [0.0697, 0.7047, 0.8606, 0.2488]]}, {"k": "cap1_19", "s": [["19ba179d6f8f.jpg", 0.16674451191032227], ["11698f236e35.jpg", 0.16674451191032227], ["f6e9fac9f1c4.jpg", 0.16674451191032227], ["91afb4230f1b.jpg", 0.16674451191032227], ["87a0383f0321.jpg", 0.16674451191032227], ["70c5de74f878.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.3074], [0.0697, 0.3673, 0.8606, 0.2852], [0.0697, 0.6669, 0.8606, 0.2866]]}, {"k": "cap1_20", "s": [["237003b7c3e1.jpg", 0.16674451191032227], ["66f09a8fff6a.jpg", 0.16674451191032227], ["356559d40a75.jpg", 0.16674451191032227], ["abeb5f88daeb.jpg", 0.16674451191032227], ["b43d96d7c724.jpg", 0.16674451191032227], ["c06afc15f22b.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.4468], [0.0697, 0.5067, 0.8606, 0.4468]]}, {"k": "cap1_21", "s": [["69e2167c6de3.jpg", 0.16674451191032227], ["daae7199049b.jpg", 0.16674451191032227], ["7e2f067aad45.jpg", 0.16674451191032227], ["22f0980d1c26.jpg", 0.16674451191032227], ["ef9768fc9285.jpg", 0.16674451191032227], ["8eb966164748.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.2227], [0.0697, 0.2826, 0.747, 0.2214], [0.0697, 0.5184, 0.8606, 0.1967], [0.0697, 0.7294, 0.747, 0.224]]}, {"k": "cap1_22", "s": [["e32e9ddd85b3.jpg", 0.16674451191032227], ["497773e49cea.jpg", 0.16674451191032227], ["3ac3cb4ce180.jpg", 0.16674451191032227], ["f919c12cb093.jpg", 0.16674451191032227], ["579a7daee9b6.jpg", 0.16674451191032227], ["9a63b4d65c22.jpg", 0.1662774404483886]], "pn": [[0.1713, 0.0456, 0.759, 0.2618], [0.0697, 0.3217, 0.5299, 0.3387], [0.6215, 0.3217, 0.3088, 0.3387], [0.0697, 0.6747, 0.8606, 0.2787]]}, {"k": "cap1_23", "s": [["f91b0a9849ca.jpg", 0.16674451191032227], ["70842b9ef2e1.jpg", 0.16674451191032227], ["883154adb910.jpg", 0.16674451191032227], ["20e4d9cb4676.jpg", 0.16674451191032227], ["b745c88b2598.jpg", 0.16674451191032227], ["0c5cd8e0c27c.jpg", 0.1662774404483886]], "pn": [[0.0697, 0.0456, 0.8606, 0.2553], [0.0697, 0.3152, 0.8606, 0.1758], [0.0697, 0.5054, 0.8606, 0.1837], [0.0697, 0.7034, 0.8606, 0.2501]]}, {"k": "fim", "s": [["9b444c8707f3.jpg", 0.16674451191032227], ["47ba5c71ccfe.jpg", 0.16674451191032227], ["bcf604c44d46.jpg", 0.16674451191032227], ["e556158a5f41.jpg", 0.16674451191032227], ["a166964cb474.jpg", 0.16674451191032227], ["2d7fc048cceb.jpg", 0.1662774404483886]], "link": "https://www.instagram.com/helio_meyer1/", "lb": [0.3647, 0.5959, 0.6353, 0.6382], "lbl": "Abrir o Instagram do autor (helio_meyer1)", "pn": []}];
+const BOX=[0.0697, 0.7665, 0.2697, 0.9577];
+const $=id=>document.getElementById(id);
+let reader={name:"",email:""};
+try{const s=JSON.parse(sessionStorage.getItem("ldf-leitor")||"null");if(s&&s.name&&s.email)reader=s}catch(e){}
+$("nm").value=reader.name;$("em").value=reader.email;
+const xml=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&apos;"})[c]);
+function wmURI(t){
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="460" height="240"><text x="20" y="150" transform="rotate(-28 230 120)" font-family="Georgia,serif" font-size="19" fill="#2a1f1a">${xml(t)}</text></svg>`;
+ return 'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")';
+}
+let STAMP="",DAY="";
+const N=PAGES.length;
+const loaded=new Set();
+function preload(i){if(i<0||i>=N||loaded.has(i))return;loaded.add(i);PAGES[i].s.forEach(([f])=>{const im=new Image();im.src="p/"+f})}
+function pageEl(i){
+ const wrap=document.createElement("div");wrap.className="pg";
+ if(i<0||i>=N){wrap.appendChild(Object.assign(document.createElement("div"),{className:"paper"}));return wrap}
+ const p=PAGES[i];
+ let top=0;p.s.forEach(([f,h],k)=>{const d=document.createElement("div");d.className="st";d.style.top=(top*100)+"%";d.style.height=k<p.s.length-1?`calc(${h*100}% + 1.5px)`:(h*100)+"%";d.style.backgroundImage=`url("p/${f}")`;wrap.appendChild(d);top+=h});
+ if(p.link){const a=document.createElement("a"),B=p.lb||BOX;a.className="lk";a.href=p.link;a.target="_blank";a.rel="noopener";a.setAttribute("aria-label",p.lbl||"Ouvir a trilha sonora no Spotify");
+  a.style.left=B[0]*100+"%";a.style.top=B[1]*100+"%";a.style.width=(B[2]-B[0])*100+"%";a.style.height=(B[3]-B[1])*100+"%";wrap.appendChild(a)}
+ const wm=document.createElement("div");wm.className="wm";wm.style.backgroundImage=wmURI(STAMP);wrap.appendChild(wm);
+ const w2=document.createElement("div");w2.className="wm2";w2.textContent=`Exemplar de ${STAMP} · ${DAY}`;wrap.appendChild(w2);
+ return wrap;
+}
+const book=$("book"),stage=$("stage");
+let spread=false,PW=0,PH=0,cur=0,busy=false,guided=false,pi=0,afterFlip=null;
+/* cur: no modo livro aberto = índice da página da direita (par); no modo uma página = página atual */
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,R=1000/1529;
+ spread=!guided&&W>H*1.05&&W>=700;
+ let ph=H-60,pw=ph*R;
+ const maxW=spread?(W-40)/2:W-24;
+ if(pw>maxW){pw=maxW;ph=pw/R}
+ PW=Math.floor(pw);PH=Math.floor(ph);
+ book.className=spread?"":"single";
+ book.style.width=(spread?PW*2:PW)+"px";book.style.height=PH+"px";
+ if(spread&&cur%2)cur+=1;
+ if(cur>=N+(spread?1:0))cur=spread?(N%2?N-1:N):N-1;
+ render();
+}
+function slot(side,i){
+ const s=document.createElement("div");s.className="slot "+side;s.style.width=PW+"px";
+ if(i<0||i>=N){s.classList.add("empty")}else{s.appendChild(pageEl(i));
+  const e=document.createElement("div");e.className="edge "+side;s.appendChild(e)}
+ return s;
+}
+function render(){
+ book.textContent="";
+ if(spread){book.appendChild(slot("l",cur-1));book.appendChild(slot("r",cur))}
+ else book.appendChild(slot("r",cur));
+ const sp=document.createElement("div");sp.className="spine";
+ if(spread?(cur>0&&cur<N):true)book.appendChild(sp);
+ // centraliza capa/contracapa sozinhas no modo livro
+ book.style.transform=spread?(cur===0?`translateX(${-PW/2}px)`:(cur>=N?`translateX(${PW/2}px)`:"none")):"none";
+ for(let k=-2;k<=4;k++)preload(cur+k);
+ counter();
+}
+function counter(){
+ let t;
+ if(spread){const a=cur-1,b=cur;t=a<0?`Página ${b+1} de ${N}`:b>=N?`Página ${a+1} de ${N}`:`Páginas ${a+1}–${b+1} de ${N}`}
+ else t=`Página ${cur+1} de ${N}`;
+ if(guided&&TILES&&TILES[pi])t+=` · quadro ${TILES[pi].p+1}/${TILES[pi].n}`
+ $("cnt").textContent=t;
+ $("pv").disabled=cur===0;$("nx").disabled=spread?cur>=N-1:cur>=N-1;
+ try{sessionStorage.setItem("ldf-pag",cur)}catch(e){}
+ if(typeof logPage==="function")logPage();
+}
+function canNext(){return spread?cur+1<N:cur+1<N}
+function canPrev(){return cur>0}
+/* monta a folha que vira; dir=1 para frente, -1 para trás */
+let leaf=null,cast=null,under=null;
+function startFlip(dir){
+ const f=document.createElement("div");f.className="leaf";f.style.width=PW+"px";
+ f.style.left=spread?PW+"px":"0";
+ let frontI,backI,underSide,underI;
+ if(spread){
+  if(dir>0){frontI=cur;backI=cur+1;underSide="r";underI=cur+2}
+  else{frontI=cur-2;backI=cur-1;underSide="l";underI=cur-3}
+ }else{
+  if(dir>0){frontI=cur;backI=-1;underSide="r";underI=cur+1}
+  else{frontI=cur-1;backI=-1;underSide="r";underI=cur}
+ }
+ const fr=document.createElement("div");fr.className="face front";fr.appendChild(pageEl(frontI));
+ const bk=document.createElement("div");bk.className="face back";bk.appendChild(pageEl(backI));
+ [fr,bk].forEach(x=>{x.appendChild(Object.assign(document.createElement("div"),{className:"shade"}));x.appendChild(Object.assign(document.createElement("div"),{className:"gloss"}))});
+ f.appendChild(fr);f.appendChild(bk);
+ // troca a página que fica embaixo da folha
+ const old=book.querySelector(".slot."+underSide);
+ under=slot(underSide,underI);
+ if(old){old.replaceWith(under)}else book.appendChild(under);
+ if(!spread&&dir<0){/* voltando no modo 1 página: o que fica embaixo é a página atual */}
+ cast=document.createElement("div");cast.className="cast";cast.style.width=PW+"px";
+ cast.style.left=(spread?(underSide==="r"?PW:0):0)+"px";
+ book.appendChild(f);book.appendChild(cast);
+ // no modo livro, voltar a página precisa esconder a folha esquerda atual (ela é a "back" da folha)
+ if(spread&&dir<0){/* nada: a folha cobre a página da esquerda */}
+ if(spread){ // a capa sai do centro quando abre
+  book.style.transform=(dir>0&&cur===0)||(dir<0&&cur===2)?"none":(dir<0&&cur>=N)?"none":book.style.transform;
+ }
+ leaf={el:f,fr,bk,dir};
+ setAngle(dir>0?0:-180);
+}
+function setAngle(a){ // 0 = deitada à direita da lombada, -180 = virada à esquerda
+ if(!leaf)return;
+ const p=-a/180; // 0..1
+ const lift=Math.sin(p*Math.PI);
+ leaf.el.style.transform=`rotateY(${a}deg) translateZ(${lift*2}px)`;
+ leaf.fr.querySelector(".shade").style.opacity=(lift*0.55).toFixed(3);
+ leaf.bk.querySelector(".shade").style.opacity=(lift*0.55).toFixed(3);
+ leaf.fr.querySelector(".gloss").style.opacity=(lift*0.5).toFixed(3);
+ leaf.bk.querySelector(".gloss").style.opacity=(lift*0.5).toFixed(3);
+ // sombra projetada sobre a página de baixo
+ if(cast){
+  const onRight=p<0.5;
+  cast.style.opacity=(lift*0.9).toFixed(3);
+  const w=Math.max(4,(1-Math.abs(Math.cos(p*Math.PI)))*60);
+  cast.style.background=onRight
+   ?`linear-gradient(90deg,#0000 0,#0000 ${Math.cos(p*Math.PI)*100}%,#00000055 ${Math.cos(p*Math.PI)*100}%,#0000 calc(${Math.cos(p*Math.PI)*100}% + ${w}px))`
+   :`linear-gradient(270deg,#0000 0,#0000 ${-Math.cos(p*Math.PI)*100}%,#00000055 ${-Math.cos(p*Math.PI)*100}%,#0000 calc(${-Math.cos(p*Math.PI)*100}% + ${w}px))`;
+  if(spread)cast.style.left=(onRight?PW:0)+"px";
+ }
+ leaf.a=a;
+}
+function animateTo(target,done){
+ const from=leaf.a,t0=performance.now(),dur=Math.max(260,Math.abs(target-from)/180*720);
+ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ const step=now=>{const t=Math.min(1,(now-t0)/dur);setAngle(from+(target-from)*ease(t));if(t<1)requestAnimationFrame(step);else done()};
+ requestAnimationFrame(step);
+}
+function finish(commit){
+ const dir=leaf.dir;
+ if(commit)cur+=spread?2*dir:dir;
+ leaf=null;cast=null;busy=false;render();
+ if(afterFlip){const f=afterFlip;afterFlip=null;setTimeout(f,60)}
+}
+function flip(dir){
+ if(busy)return;
+ if(Z.z>1.02){if(dir>0?!canNext():!canPrev())return;resetZoom(true);setTimeout(()=>flip(dir),430);return}if(dir>0?!canNext():!canPrev())return;
+ busy=true;hideHint();startFlip(dir);
+ animateTo(dir>0?-180:0,()=>finish(true));
+}
+function go(i){ // salto direto (sem animação)
+ i=Math.max(0,Math.min(N-1,i));cur=spread?(i%2?i+1:i):i;render();
+}
+/* ===== zoom ===== */
+const zw=$("zw"),Z={z:1,tx:0,ty:0};const ZMAX=4;
+function base(){const sr=stage.getBoundingClientRect(),r=zw.getBoundingClientRect();
+ return {sl:sr.left,st:sr.top,sw:sr.width,sh:sr.height,bx:r.left-sr.left-Z.tx,by:r.top-sr.top-Z.ty}}
+function clampZ(){const B=base(),cw=zw.offsetWidth*Z.z,ch=zw.offsetHeight*Z.z,m=40;
+ let mnx=B.sw-B.bx-cw-m,mxx=-B.bx+m,mny=B.sh-B.by-ch-m,mxy=-B.by+m;
+ if(cw+2*m<=B.sw)Z.tx=(B.sw-cw)/2-B.bx;else Z.tx=Math.min(mxx,Math.max(mnx,Z.tx));
+ if(ch+2*m<=B.sh)Z.ty=(B.sh-ch)/2-B.by;else Z.ty=Math.min(mxy,Math.max(mny,Z.ty));}
+function applyZ(anim){zw.classList.toggle("anim",!!anim);
+ zw.style.transform=Z.z===1&&!Z.tx&&!Z.ty?"none":`translate(${Z.tx}px,${Z.ty}px) scale(${Z.z})`;
+ $("zo").disabled=Z.z<=1.01;$("zi").disabled=Z.z>=ZMAX-.01;counter()}
+function zoomAt(nz,cx,cy,anim){nz=Math.max(1,Math.min(ZMAX,nz));const B=base();
+ const px=(cx-B.sl-B.bx-Z.tx)/Z.z,py=(cy-B.st-B.by-Z.ty)/Z.z;
+ Z.z=nz;Z.tx=cx-B.sl-B.bx-nz*px;Z.ty=cy-B.st-B.by-nz*py;
+ if(nz<=1.01){Z.z=1;Z.tx=0;Z.ty=0}else clampZ();applyZ(anim);hideHint()}
+function resetZoom(anim){Z.z=1;Z.tx=0;Z.ty=0;applyZ(anim)}
+function zoomCenter(f){const B=base();zoomAt(Z.z*f,B.sl+B.sw/2,B.st+B.sh/2,true)}
+$("zi").addEventListener("click",()=>zoomCenter(1.5));
+$("zo").addEventListener("click",()=>{if(Z.z/1.5<1.05)resetZoom(true);else zoomCenter(1/1.5)});
+stage.addEventListener("wheel",e=>{if($("app").hidden)return;e.preventDefault();
+ zoomAt(Z.z*(e.deltaY<0?1.12:1/1.12),e.clientX,e.clientY,false)},{passive:false});
+/* ===== quadro a quadro ===== */
+function panelsOf(i){const p=PAGES[i];return p&&p.pn&&p.pn.length?p.pn:null}
+/* cada quadro vira 1 ou mais "passos", para o texto ficar sempre legível */
+const READ_W=860; // largura mínima da página na tela (px) para ler os recordatórios
+function tilesOf(i){
+ const ps=panelsOf(i);if(!ps)return null;
+ const B=base(),sw=B.sw,sh=B.sh-8,zr=Math.max(1,READ_W/PW),out=[];
+ ps.forEach(([x,y,w,h],k)=>{
+  const px=.05,py=.035;x=Math.max(0,x-px);y=Math.max(0,y-py);w=Math.min(1-x,w+2*px);h=Math.min(1-y,h+2*py);
+  const rw=w*PW,rh=h*PH,zfit=Math.min(sw/rw,sh/rh),z=Math.min(ZMAX,Math.max(zfit,zr));
+  const cols=Math.max(1,Math.ceil(rw*z/sw-0.12)),rows=Math.max(1,Math.ceil(rh*z/sh-0.12));
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)
+   out.push({p:k,n:ps.length,x:x+w*c/cols,y:y+h*r/rows,w:w/cols,h:h/rows});
+ });
+ return out;
+}
+let TILES=null;
+function focusPanel(anim=true){
+ TILES=tilesOf(cur);if(!TILES){resetZoom(anim);setTimeout(counter,0);return}
+ pi=Math.max(0,Math.min(pi,TILES.length-1));
+ const el=book.querySelector(".slot.r");if(!el){resetZoom(anim);return}
+ const B=base(),er=el.getBoundingClientRect();
+ const lx=(er.left-B.sl-B.bx-Z.tx)/Z.z,ly=(er.top-B.st-B.by-Z.ty)/Z.z,lw=er.width/Z.z,lh=er.height/Z.z;
+ const t=TILES[pi],rx=lx+t.x*lw,ry=ly+t.y*lh,rw=t.w*lw,rh=t.h*lh;
+ const nz=Math.max(1,Math.min(ZMAX,Math.min(B.sw/rw,(B.sh-8)/rh)));
+ Z.z=nz;Z.tx=B.sw/2-B.bx-nz*(rx+rw/2);Z.ty=B.sh/2-B.by-nz*(ry+rh/2);
+ applyZ(anim);setTimeout(counter,0);
+}
+function step(d){
+ if(busy)return;const n=TILES?TILES.length:0;
+ if(d>0){if(n&&pi<n-1){pi++;focusPanel();return}
+  if(!canNext())return;resetZoom(true);setTimeout(()=>{afterFlip=()=>{pi=0;focusPanel()};flip(1)},430)}
+ else{if(n&&pi>0){pi--;focusPanel();return}
+  if(!canPrev())return;resetZoom(true);setTimeout(()=>{afterFlip=()=>{const q=tilesOf(cur);pi=q?q.length-1:0;focusPanel()};flip(-1)},430)}
+}
+function setGuided(on){guided=on;TILES=null;$("gd").setAttribute("aria-pressed",on?"true":"false");
+ resetZoom(false);pi=0;layout();if(on)requestAnimationFrame(()=>focusPanel(true));hideHint()}
+$("gd").addEventListener("click",()=>setGuided(!guided));
+function next(){guided?step(1):flip(1)}function prev(){guided?step(-1):flip(-1)}
+/* ===== gestos: virar, arrastar, pinça, toque duplo ===== */
+let drag=null,pinch=null,pan=null,tapT=null,lastTap={t:0,x:0,y:0};
+const ptrs=new Map();
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+stage.addEventListener("pointerdown",e=>{
+ if(e.target.closest("#tools")||e.target.closest(".lk"))return;
+ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ try{stage.setPointerCapture(e.pointerId)}catch(_){}
+ if(ptrs.size===2){
+  if(drag&&drag.started){animateTo(drag.dir>0?0:-180,()=>{leaf=null;cast=null;busy=false;render()})}
+  drag=null;pan=null;clearTimeout(tapT);
+  const [a,b]=[...ptrs.values()],c=mid(a,b),B=base();
+  pinch={d0:dist(a,b),z0:Z.z,px:(c.x-B.sl-B.bx-Z.tx)/Z.z,py:(c.y-B.st-B.by-Z.ty)/Z.z};return}
+ if(ptrs.size>2||busy)return;
+ if(guided||Z.z>1.02){pan={x0:e.clientX,y0:e.clientY,tx:Z.tx,ty:Z.ty,moved:false};return}
+ const r=book.getBoundingClientRect(),x=e.clientX-r.left;
+ const dir=spread?(x>r.width/2?1:-1):(x>r.width*0.5?1:-1);
+ drag={x0:e.clientX,y0:e.clientY,dir,started:false,id:e.pointerId,r};
+});
+stage.addEventListener("pointermove",e=>{
+ if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&ptrs.size>=2){const [a,b]=[...ptrs.values()],c=mid(a,b),B=base();
+  const nz=Math.max(1,Math.min(ZMAX,pinch.z0*dist(a,b)/pinch.d0));
+  Z.z=nz;Z.tx=c.x-B.sl-B.bx-nz*pinch.px;Z.ty=c.y-B.st-B.by-nz*pinch.py;clampZ();applyZ(false);hideHint();return}
+ if(pan){const dx=e.clientX-pan.x0,dy=e.clientY-pan.y0;if(Math.hypot(dx,dy)>8)pan.moved=true;
+  if(pan.moved&&Z.z>1.02){Z.tx=pan.tx+dx;Z.ty=pan.ty+dy;clampZ();applyZ(false)}return}
+ if(!drag||e.pointerId!==drag.id)return;
+ const dx=e.clientX-drag.x0;
+ if(!drag.started){
+  if(Math.abs(dx)<10)return;
+  if(drag.dir>0?!canNext():!canPrev()){drag=null;return}
+  if((drag.dir>0&&dx>0)||(drag.dir<0&&dx<0)){drag=null;return}
+  drag.started=true;busy=true;clearTimeout(tapT);hideHint();startFlip(drag.dir);
+ }
+ const span=spread?drag.r.width:drag.r.width*1.4;
+ const p=Math.max(0,Math.min(1,drag.dir>0?-dx/span:1-dx/span));
+ setAngle(-180*p);
+});
+function tap(e,dir){
+ const now=performance.now();
+ if(now-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){
+  clearTimeout(tapT);lastTap.t=0;
+  if(Z.z>1.05){if(guided)focusPanel(true);else resetZoom(true)}else zoomAt(2.5,e.clientX,e.clientY,true);return}
+ lastTap={t:now,x:e.clientX,y:e.clientY};
+ const sr=stage.getBoundingClientRect(),side=e.clientX-sr.left>sr.width/2?1:-1;
+ tapT=setTimeout(()=>{if(guided)step(side);else if(Z.z<=1.02)flip(dir)},300);
+}
+const endPtr=e=>{
+ const had=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);if(!had)return;
+ if(pinch){if(ptrs.size<2){pinch=null;if(Z.z<1.06)resetZoom(true)}return}
+ if(pan){const p=pan;pan=null;if(!p.moved&&e.type==="pointerup")tap(e,0);return}
+ if(!drag)return;const d=drag;drag=null;
+ if(!d.started){if(e.type==="pointerup")tap(e,d.dir);return}
+ const p=-leaf.a/180;
+ const commit=d.dir>0?p>0.35:p<0.65;
+ animateTo(commit?(d.dir>0?-180:0):(d.dir>0?0:-180),()=>{
+  if(commit)finish(true);else{leaf=null;cast=null;busy=false;render()}
+ });
+};
+stage.addEventListener("pointerup",endPtr);stage.addEventListener("pointercancel",endPtr);
+let hintT;function hideHint(){const h=$("hint");if(h)h.style.opacity=0}
+addEventListener("resize",()=>{if(!busy&&!$("app").hidden){resetZoom(false);layout();if(guided)requestAnimationFrame(()=>focusPanel(false))}});
+function build(){
+ STAMP=`${reader.name} · ${reader.email}`;DAY=new Date().toLocaleDateString("pt-BR");
+ layout();setTimeout(hideHint,6000);
+}
+function setCur(i){go(i)}
+$("pv").addEventListener("click",prev);$("nx").addEventListener("click",next);
+$("gform").addEventListener("submit",e=>{e.preventDefault();
+ const n=$("nm").value.trim(),m=$("em").value.trim();
+ if(!n){$("err").textContent="Informe seu nome.";return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){$("err").textContent="Informe um e-mail válido.";return}
+ if(!$("ok").checked){$("err").textContent="Marque que leu e concorda com o aviso.";return}
+ reader={name:n,email:m};try{sessionStorage.setItem("ldf-leitor",JSON.stringify(reader))}catch(e){}
+ $("gate").remove();$("app").hidden=false;
+ let s=0;try{s=+sessionStorage.getItem("ldf-pag")||0}catch(e){}cur=s;build();startLog();
+});
+/* ===== registro da leitura (Formulário Google, em segundo plano) ===== */
+const FORM={"action": "https://docs.google.com/forms/d/e/1FAIpQLSe3B4Nxw_W3Im2wU8lqRShf6hEmqiHOspsJHnCozxsoFe9SqA/formResponse", "nome": "entry.1243933272", "email": "entry.103281512", "pagina": "entry.45664614", "aparelho": "entry.1831346622"};
+const LOG={max:0,cur:0,sent:false};
+function device(){const ua=navigator.userAgent;const mob=/Mobi|Android|iPhone|iPad/i.test(ua);
+ const os=/iPhone|iPad/.test(ua)?"iOS":/Android/.test(ua)?"Android":/Windows/.test(ua)?"Windows":/Mac OS/.test(ua)?"Mac":/Linux/.test(ua)?"Linux":"outro";
+ return `${mob?"Celular/tablet":"Computador"} · ${os} · ${screen.width}×${screen.height}`}
+function formBody(pagina){const p=new URLSearchParams();
+ p.append(FORM.nome,reader.name.slice(0,120));p.append(FORM.email,reader.email.slice(0,160));
+ p.append(FORM.aparelho,device());p.append(FORM.pagina,pagina);return p}
+function sendForm(pagina,beacon){if(!FORM.action)return;const body=formBody(pagina);
+ try{if(beacon&&navigator.sendBeacon){navigator.sendBeacon(FORM.action,new Blob([body.toString()],{type:"application/x-www-form-urlencoded"}));return}
+  fetch(FORM.action,{method:"POST",mode:"no-cors",body,keepalive:true}).catch(()=>{})}catch(_){}}
+function startLog(){sendForm("Abriu o livro",false)}
+function logPage(){const b=spread?Math.min(N-1,cur):cur;LOG.cur=(spread?Math.min(N,cur+1):cur+1);LOG.max=Math.max(LOG.max,b+1)}
+function exitLog(){if(LOG.sent||!LOG.max)return;LOG.sent=true;sendForm(`Saiu na página ${LOG.cur} (leu até a ${LOG.max} de ${N})`,true)}
+addEventListener("pagehide",exitLog);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)exitLog();else LOG.sent=false});
+/* proteções */
+const app=$("app");
+const hide=()=>app.classList.add("blur"),show=()=>app.classList.remove("blur");
+addEventListener("blur",hide);addEventListener("focus",show);
+document.addEventListener("visibilitychange",()=>document.hidden?hide():show());
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("dragstart",e=>e.preventDefault());
+document.addEventListener("copy",e=>e.preventDefault());
+document.addEventListener("keydown",e=>{
+ const k=e.key.toLowerCase();
+ if(e.key==="ArrowRight"&&!$("gate")){next();return}
+ if((e.key==="+"||e.key==="=")&&!$("gate")){zoomCenter(1.5);return}
+ if(e.key==="-"&&!$("gate")){if(Z.z/1.5<1.05)resetZoom(true);else zoomCenter(1/1.5);return}
+ if(e.key==="Escape"&&!$("gate")){if(guided)setGuided(false);else resetZoom(true);return}
+ if(e.key==="ArrowLeft"&&!$("gate")){prev();return}
+ if((e.ctrlKey||e.metaKey)&&["s","p","c","u"].includes(k)){e.preventDefault()}
+ if(e.key==="PrintScreen"||(e.metaKey&&e.shiftKey)){hide();setTimeout(show,2500);try{navigator.clipboard.writeText("")}catch(_){}}
+});
+document.addEventListener("keyup",e=>{if(e.key==="PrintScreen"){hide();setTimeout(show,2500);try{navigator.clipboard.writeText("")}catch(_){}}});
+}
+</script></body></html>
